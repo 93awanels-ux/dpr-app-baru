@@ -1,17 +1,51 @@
-
 import { useState, type FormEvent } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import { supabase } from "../supabase";
+import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff, LockKeyhole, User, ChevronDown } from "lucide-react";
+import { supabase } from "../lib/supabase";
 
-import {
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  AlertCircle,
-  Loader2,
-  Warehouse,
-} from "lucide-react";
+// Kamus terjemahan untuk fitur bahasa
+const translations = {
+  en: {
+    panelTitle: "DEMAND PLANNER REPORTING",
+    panelSubtitle: "Great Giant Foods",
+    heroTitle: "Accurate plans, protected stock.",
+    heroSubtitle:
+      "Monitor stock conditions, balancing across warehouses, and forecast accuracy in one place.",
+    signInTitle: "Sign in to your account",
+    signInSubtitle: "Sign in to manage data and monitor stock.",
+    usernameLabel: "Username",
+    usernamePlaceholder: "Enter your username",
+    passwordLabel: "Password",
+    passwordPlaceholder: "Enter your password",
+    loginButton: "Login",
+    signingIn: "Signing In...",
+    noAccount: "Don't have an account?",
+    createAccount: "Create Account",
+    forgotPassword: "Forgot password?",
+    resetPassword: "Reset Password",
+    footer: "Authorized personnel only. Demand Planner Reporting System",
+  },
+  id: {
+    panelTitle: "DEMAND PLANNER REPORTING",
+    panelSubtitle: "Great Giant Foods",
+    heroTitle: "Rencana akurat, stok terlindungi.",
+    heroSubtitle:
+      "Pantau kondisi stok, pemerataan antar gudang, dan akurasi forecast dalam satu tempat.",
+    signInTitle: "Masuk ke akun Anda",
+    signInSubtitle: "Masuk untuk mengelola data dan memantau stok.",
+    usernameLabel: "Nama Pengguna",
+    usernamePlaceholder: "Masukkan nama pengguna",
+    passwordLabel: "Kata Sandi",
+    passwordPlaceholder: "Masukkan kata sandi",
+    loginButton: "Masuk",
+    signingIn: "Sedang Masuk...",
+    noAccount: "Belum punya akun?",
+    createAccount: "Daftar Akun",
+    forgotPassword: "Lupa kata sandi?",
+    resetPassword: "Reset Kata Sandi",
+    footer: "Hanya untuk personel resmi. Demand Planner Reporting System",
+  },
+};
 
 export default function Login() {
   const navigate = useNavigate();
@@ -21,29 +55,30 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [language, setLanguage] = useState<"id" | "en">("en");
 
-  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  // Ambil teks sesuai bahasa yang dipilih
+  const t = translations[language];
+
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { error: loginError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
 
-      if (error) {
-        throw error;
+      if (loginError) {
+        throw loginError;
       }
 
       navigate("/dashboard", { replace: true });
-    } catch (err: unknown) {
+    } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan saat login.";
-
+        err instanceof Error ? err.message : "Terjadi kesalahan saat login.";
       setError(message);
     } finally {
       setLoading(false);
@@ -51,119 +86,121 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-
-      {/* LEFT SIDE - BRANDING */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#4A628A] text-white flex-col justify-between p-12 xl:p-16 relative overflow-hidden">
-
-        {/* Background Decoration */}
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-white/5" />
-        <div className="absolute -bottom-40 -left-20 w-96 h-96 rounded-full bg-white/5" />
-
-        <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <div className="bg-white/15 p-3 rounded-xl">
-              <Warehouse size={30} />
-            </div>
-            <span className="text-sm font-semibold tracking-widest">
-              DPR SYSTEM
-            </span>
+    <div className="min-h-screen w-full flex bg-slate-50 relative">
+      {/* Language Selector */}
+      <div className="absolute top-6 right-6 z-50">
+        <div className="relative">
+          <select
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as "id" | "en")}
+            className="appearance-none bg-white border border-slate-300 text-slate-700 py-2 pl-4 pr-10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#4A628A] focus:border-[#4A628A] text-sm cursor-pointer"
+          >
+            <option value="en">English</option>
+            <option value="id">Indonesia</option>
+          </select>
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500">
+            <ChevronDown size={16} />
           </div>
-        </div>
-
-        <div className="relative z-10 max-w-xl">
-          <div className="w-16 h-1 bg-white/70 rounded-full mb-8" />
-
-          <h1 className="text-4xl xl:text-5xl font-bold leading-tight tracking-wide">
-            DEMAND PLANNER REPORTING
-          </h1>
-
-          <p className="text-lg text-blue-100 mt-6 tracking-wide">
-            Warehouse & Distribution - Dept.
-          </p>
-
-          <p className="text-sm text-blue-100/70 mt-10 leading-relaxed">
-            Integrated Demand Planning, Inventory Monitoring,
-            and Procurement Reporting System.
-          </p>
-        </div>
-
-        <div className="relative z-10 text-sm text-blue-100/70">
-          © {new Date().getFullYear()} Demand Planner Reporting.
-          All rights reserved.
         </div>
       </div>
 
-      {/* RIGHT SIDE - LOGIN FORM */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10">
+      {/* LEFT PANEL */}
+      <div className="hidden lg:flex lg:w-1/2 bg-[#4A628A] relative overflow-hidden flex-col justify-between p-12 text-white">
+        {/* Decorative Background Charts */}
+        <div className="absolute inset-0 opacity-10 pointer-events-none">
+          <svg
+            className="absolute bottom-0 left-0 w-full h-full"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+          >
+            <rect x="20" y="60" width="10" height="40" fill="white" />
+            <rect x="35" y="40" width="10" height="60" fill="white" />
+            <rect x="50" y="30" width="10" height="70" fill="white" />
+            <rect x="65" y="20" width="10" height="80" fill="white" />
+            <path
+              d="M 10 80 Q 30 70, 40 50 T 70 10"
+              fill="none"
+              stroke="white"
+              strokeWidth="1.5"
+            />
+            <circle cx="40" cy="50" r="2" fill="white" />
+            <circle cx="70" cy="10" r="2" fill="white" />
+          </svg>
+        </div>
 
-        <div className="w-full max-w-md">
-
-          {/* Mobile Branding */}
-          <div className="lg:hidden text-center mb-10">
-            <div className="inline-flex items-center justify-center bg-[#4A628A] text-white p-4 rounded-2xl mb-4">
-              <Warehouse size={32} />
-            </div>
-
-            <h1 className="text-xl font-bold text-[#4A628A]">
-              DEMAND PLANNER REPORTING
+        {/* Logo and Title */}
+        <div className="relative z-10 flex items-center gap-4">
+          {/* Logo diubah menjadi putih menggunakan filter brightness-0 invert */}
+          <img
+            src="/ggf-logo.png"
+            alt="Great Giant Foods"
+            className="h-14 w-auto object-contain brightness-0 invert"
+          />
+          <div className="border-l border-white/30 pl-4">
+            <h1 className="font-bold text-xl tracking-wider">
+              {t.panelTitle}
             </h1>
-
-            <p className="text-sm text-gray-500 mt-2">
-              Warehouse & Distribution - Dept.
-            </p>
+            <p className="text-sm text-blue-100 mt-1">{t.panelSubtitle}</p>
           </div>
+        </div>
 
+        {/* Main Text */}
+        <div className="relative z-10 max-w-lg mb-20">
+          <h2 className="text-5xl font-bold leading-tight mb-6">
+            {t.heroTitle}
+          </h2>
+          <p className="text-blue-100 text-lg leading-relaxed">
+            {t.heroSubtitle}
+          </p>
+        </div>
+
+        {/* Footer */}
+        <div className="relative z-10 text-sm text-blue-100">
+          Warehouse & Distribution - Dept.
+        </div>
+      </div>
+
+      {/* RIGHT PANEL */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
+        <div className="w-full max-w-md bg-white p-8 sm:p-10 rounded-2xl shadow-xl border border-slate-100">
           {/* Heading */}
           <div className="mb-8">
-            <h2 className="text-3xl font-bold text-gray-800">
-              Welcome Back!
+            <h2 className="text-3xl font-bold text-slate-800 mb-2">
+              {t.signInTitle}
             </h2>
-
-            <p className="text-gray-500 mt-2">
-              Silakan login untuk melanjutkan ke dashboard.
-            </p>
+            <p className="text-slate-500 text-sm">{t.signInSubtitle}</p>
           </div>
 
           {/* Error Message */}
           {error && (
-            <div className="mb-6 flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700">
-              <AlertCircle size={20} className="shrink-0 mt-0.5" />
-
-              <p className="text-sm">
-                {error}
-              </p>
+            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+              {error}
             </div>
           )}
 
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-5">
-
-            {/* Email */}
+            {/* Username/Email */}
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-semibold text-gray-700 mb-2"
+                className="block text-sm font-medium text-slate-700 mb-2"
               >
-                Email Address
+                {t.usernameLabel}
               </label>
-
               <div className="relative">
-                <Mail
+                <User
                   size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                 />
-
                 <input
                   id="email"
-                  type="email"
-                  placeholder="nama@email.com"
+                  type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t.usernamePlaceholder}
                   required
-                  autoComplete="email"
-                  disabled={loading}
-                  className="w-full pl-12 pr-4 py-3.5 border border-gray-200 rounded-xl outline-none transition focus:border-[#4A628A] focus:ring-2 focus:ring-[#4A628A]/20 disabled:bg-gray-100"
+                  className="w-full h-12 pl-12 pr-4 rounded-lg border border-slate-200 bg-white text-slate-800 outline-none transition focus:border-[#4A628A] focus:ring-2 focus:ring-[#4A628A]/20"
                 />
               </div>
             </div>
@@ -172,96 +209,59 @@ export default function Login() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-semibold text-gray-700 mb-2"
+                className="block text-sm font-medium text-slate-700 mb-2"
               >
-                Password
+                {t.passwordLabel}
               </label>
-
               <div className="relative">
-                <Lock
+                <LockKeyhole
                   size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
                 />
-
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="Masukkan password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  placeholder={t.passwordPlaceholder}
                   required
-                  autoComplete="current-password"
-                  disabled={loading}
-                  className="w-full pl-12 pr-12 py-3.5 border border-gray-200 rounded-xl outline-none transition focus:border-[#4A628A] focus:ring-2 focus:ring-[#4A628A]/20 disabled:bg-gray-100"
+                  className="w-full h-12 pl-12 pr-12 rounded-lg border border-slate-200 bg-white text-slate-800 outline-none transition focus:border-[#4A628A] focus:ring-2 focus:ring-[#4A628A]/20"
                 />
-
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#4A628A] transition"
-                  aria-label={
-                    showPassword
-                      ? "Sembunyikan password"
-                      : "Tampilkan password"
-                  }
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                 >
-                  {showPassword ? (
-                    <EyeOff size={20} />
-                  ) : (
-                    <Eye size={20} />
-                  )}
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
               </div>
             </div>
 
-            {/* Login Button */}
+            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-[#4A628A] hover:bg-[#394F73] text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-md shadow-[#4A628A]/20 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full h-12 flex items-center justify-center gap-2 rounded-lg bg-[#4A628A] text-white font-semibold transition hover:bg-[#394F73] disabled:opacity-60 disabled:cursor-not-allowed mt-2"
             >
-              {loading ? (
-                <>
-                  <Loader2 size={20} className="animate-spin" />
-                  Sedang Login...
-                </>
-              ) : (
-                "Login"
-              )}
+              {loading ? t.signingIn : t.loginButton}
             </button>
-
           </form>
 
-          {/* Additional Links */}
-          <div className="mt-7 space-y-4 text-center text-sm">
-
-            <p className="text-gray-500">
-              Lupa Password?{" "}
-              <Link
-                to="/forgot-password"
-                className="font-semibold text-[#4A628A] hover:text-[#394F73] hover:underline"
-              >
-                Reset Password
-              </Link>
+          {/* Links */}
+          <div className="mt-8 text-center text-sm">
+            <p className="text-slate-500 mb-3">
+              {t.noAccount}{" "}
+              <span className="font-semibold text-[#4A628A] cursor-not-allowed">
+                {t.createAccount}
+              </span>
             </p>
-
-            <p className="text-gray-500">
-              Belum punya akun?{" "}
-              <Link
-                to="/register"
-                className="font-semibold text-[#4A628A] hover:text-[#394F73] hover:underline"
-              >
-                Daftar Akun
-              </Link>
+            <p className="text-slate-500">
+              {t.forgotPassword}{" "}
+              <span className="font-semibold text-[#4A628A] cursor-pointer hover:underline">
+                {t.resetPassword}
+              </span>
             </p>
-
           </div>
-
-          {/* Footer */}
-          <div className="mt-12 text-center text-xs text-gray-400">
-            Secure Authentication powered by Supabase
-          </div>
-
         </div>
       </div>
     </div>

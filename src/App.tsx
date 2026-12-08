@@ -1,6 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import MonitoringStok from './pages/MonitoringStok';
+import PemerataanStok from './pages/PemerataanStok';
+import ForecastDeviasi from './pages/ForecastDeviasi';
+import UnggahData from './pages/UnggahData';
 
 function App() {
   return (
@@ -11,10 +15,10 @@ function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         
         {/* Rute sementara untuk menu lain agar tidak error saat diklik */}
-        <Route path="/monitoring-stok" element={<Dashboard />} />
-        <Route path="/pemerataan-stok" element={<Dashboard />} />
-        <Route path="/forecast-deviasi" element={<Dashboard />} />
-        <Route path="/unggah-data" element={<Dashboard />} />
+        <Route path="/monitoring-stok" element={<MonitoringStok />} />
+        <Route path="/pemerataan-stok" element={<PemerataanStok />} />
+        <Route path="/forecast-deviasi" element={<ForecastDeviasi />} />
+        <Route path="/unggah-data" element={<UnggahData />} />
       </Routes>
     </BrowserRouter>
   );
