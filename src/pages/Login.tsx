@@ -247,7 +247,7 @@ export default function Login() {
             </button>
           </form>
 
-                    {/* Links */}
+          {/* Links */}
           <div className="mt-8 text-center text-sm space-y-3">
             <p className="text-slate-500">
               {t.noAccount}{" "}
