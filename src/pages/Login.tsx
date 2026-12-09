@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { Eye, EyeOff, LockKeyhole, User, ChevronDown } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -247,23 +247,18 @@ export default function Login() {
             </button>
           </form>
 
-          {/* Links */}
-          <div className="mt-8 text-center text-sm">
-            <p className="text-slate-500 mb-3">
+                    {/* Links */}
+          <div className="mt-8 text-center text-sm space-y-3">
+            <p className="text-slate-500">
               {t.noAccount}{" "}
-              <span className="font-semibold text-[#4A628A] cursor-not-allowed">
+              <Link to="/register" className="font-semibold text-[#4A628A] hover:underline">
                 {t.createAccount}
-              </span>
+              </Link>
             </p>
             <p className="text-slate-500">
               {t.forgotPassword}{" "}
-              <span className="font-semibold text-[#4A628A] cursor-pointer hover:underline">
+              <Link to="/forgot-password" className="font-semibold text-[#4A628A] hover:underline">
                 {t.resetPassword}
-              </span>
+              </Link>
             </p>
           </div>
-        </div>
-      </div>
-    </div>
-  );
-}
