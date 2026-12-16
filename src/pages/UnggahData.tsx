@@ -149,10 +149,10 @@ function prepare(k: Kind, raw: Row[], upsite: string): Prepared {
 
     if (k === 'pr') {
       out.push({
-        material_code: kode, site_code: sg,
-        no_pr: str(r.no_pr), qty_pr: Number(r.qty_pr) || 0, delivery_pr: toIso(r.delivery_pr) || null,
-        no_po: str(r.no_po), qty_po: Number(r.qty_po) || 0, delivery_po: toIso(r.delivery_po) || null,
-        vendor: str(r.vendor), purchaser: str(r.purchaser),
+        material: kode, site_code: sg,
+        pr_no: str(r.no_pr) || null, pr_qty: Number(r.qty_pr) || 0, pr_delivery: toIso(r.delivery_pr) || null,
+        po_no: str(r.no_po) || null, po_qty: Number(r.qty_po) || 0, po_delivery: toIso(r.delivery_po) || null,
+        vendor: str(r.vendor) || null, purchaser: str(r.purchaser) || null,
       });
       continue;
     }
@@ -162,7 +162,7 @@ function prepare(k: Kind, raw: Row[], upsite: string): Prepared {
 
     if (k === 'stok') {
       out.push({
-        material_code: kode, description: str(r.nama), site_code: sg, warehouse_code: gudang,
+        material: kode, description: str(r.nama), site_code: sg, warehouse: gudang,
         uom: str(r.satuan) || 'PCS', qty,
       });
       continue;
@@ -171,10 +171,8 @@ function prepare(k: Kind, raw: Row[], upsite: string): Prepared {
     const bt = toIso(r.bulan);
     const m = /(\d{4})-(\d{1,2})/.exec(bt);
     if (!m || +m[2] < 1 || +m[2] > 12) return { err: ['Format bulan salah di baris ', n, '. Gunakan TTTT-BB.'] };
-    const period = m[1] + '-' + pad2(m[2]) + '-01';
-    const row: DbRow = { material_code: kode, site_code: sg, warehouse_code: gudang, period, qty };
-    if (k === 'fc') row.team = str(r.bagian) || null;
-    out.push(row);
+    const month = m[1] + '-' + pad2(m[2]) + '-01';
+    out.push({ material: kode, site_code: sg, warehouse: gudang, month, qty });
   }
   return { rows: out, sites: [...sites] };
 }
