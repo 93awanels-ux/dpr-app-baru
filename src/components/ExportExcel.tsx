@@ -1,6 +1,5 @@
 // src/components/ExportExcel.tsx
 // Tombol "Unduh Excel" (exportXlsx di prototipe): sheet data + sheet Informasi.
-import * as XLSX from 'xlsx';
 import { useApp } from '../context/AppContext';
 import { useFilters } from '../hooks/useFilters';
 import { iso } from '../lib/dpr';
@@ -28,8 +27,10 @@ export default function ExportExcel({ spec }: { spec: () => ExportSpec }) {
   const { lang, tr, toast } = useApp();
   const [f] = useFilters();
 
-  const run = () => {
+  const run = async () => {
     try {
+      // xlsx berat: baru dimuat saat tombol ditekan
+      const XLSX = await import('xlsx');
       const d = spec();
       const ws = XLSX.utils.aoa_to_sheet([d.H, ...d.R], { cellDates: true });
       ws['!cols'] = d.H.map((h, i) => ({
@@ -54,7 +55,7 @@ export default function ExportExcel({ spec }: { spec: () => ExportSpec }) {
   };
 
   return (
-    <button className="exp" onClick={run}>
+    <button className="exp" onClick={() => void run()}>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"
            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16" />
