@@ -1,5 +1,5 @@
 import { monthLabel, sum } from './dates';
-import type { AccDetail, DprData } from './types';
+import type { AccDetail, DprData, Lang } from './types';
 
 /** Bagian bawaan bila gudang belum dipetakan. */
 export const BAGIAN_UNKNOWN = 'Tidak diketahui';
@@ -18,6 +18,7 @@ export function listBagian(data: DprData, site: string): string[] {
  * Akurasi per barang per bulan = max(0, 1 - |realisasi - forecast| / realisasi); kosong bila realisasi 0.
  * Untuk bulan berjalan, forecast dihitung proporsional terhadap tanggal hari ini.
  * @param os offset bulan; bawaan 6 bulan terakhir [-6..-1]
+ * @param lang bahasa label bulan (id/en)
  */
 export function accDetail(
   data: DprData,
@@ -25,6 +26,7 @@ export function accDetail(
   bagian: string,
   now: Date,
   os: number[] = [-6, -5, -4, -3, -2, -1],
+  lang: Lang = 'id',
 ): AccDetail {
   const CY = now.getFullYear();
   const CM = now.getMonth();
@@ -55,7 +57,7 @@ export function accDetail(
   const mon = os.map((o, i) => {
     const a = items.map((x) => x.ac[i]).filter((v): v is number => v !== null);
     return {
-      lbl: monthLabel(o, now).slice(0, 3),
+      lbl: monthLabel(o, now, lang).slice(0, 3),
       fc: sum(items, (x) => x.fc[i]),
       re: sum(items, (x) => x.re[i]),
       has: a.length > 0,

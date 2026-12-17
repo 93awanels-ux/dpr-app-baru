@@ -5,6 +5,7 @@ import * as XLSX from 'xlsx';
 import { Upload } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../context/AppContext';
+import { invalidateDprData } from '../hooks/useDprData';
 
 /* ───────────────────────── Konfigurasi ───────────────────────── */
 
@@ -274,7 +275,7 @@ export default function UnggahData() {
         patch(k, { state: 'failed', result: { ok: false, err: e instanceof Error ? e.message : String(e) } });
       }
     }
-    if (ok) void refreshUpdated();
+    if (ok) { invalidateDprData(); void refreshUpdated(); }
     toast(fail ? t.failToast : t.okToast);
     setBusy(false);
   }

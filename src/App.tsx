@@ -10,10 +10,10 @@ import UpdatePassword from './pages/UpdatePassword';
 import ForgotPassword from './pages/ForgotPassword';
 
 // Halaman yang sudah memakai kerangka baru (MainLayout)
+import Dashboard from './pages/Dashboard';
 import UnggahData from './pages/UnggahData';
 
 // Halaman lama (masih membawa Sidebar/TopBar sendiri) — dipindah ke MainLayout satu per satu
-import Dashboard from './pages/Dashboard';
 import MonitoringStok from './pages/MonitoringStok';
 import PemerataanStok from './pages/PemerataanStok';
 import ForecastDeviasi from './pages/ForecastDeviasi';
@@ -39,7 +39,6 @@ export default function App() {
 
           {/* Wajib login — halaman lama (belum memakai MainLayout) */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/monitoring-stok" element={<MonitoringStok />} />
             <Route path="/pemerataan-stok" element={<PemerataanStok />} />
             <Route path="/forecast-deviasi" element={<ForecastDeviasi />} />
@@ -48,6 +47,7 @@ export default function App() {
           {/* Wajib login — memakai MainLayout */}
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
               {/* Khusus admin */}
               <Route element={<ProtectedRoute adminOnly />}>
                 <Route path="/unggah-data" element={<UnggahData />} />
