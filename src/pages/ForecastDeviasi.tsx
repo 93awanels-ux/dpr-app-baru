@@ -6,6 +6,7 @@ import { useApp } from '../context/AppContext';
 import { useDprData } from '../hooks/useDprData';
 import { setFilters, useFilters } from '../hooks/useFilters';
 import { PageTitle, PeriodRange, SiteBar } from '../components/PageParts';
+import ExportExcel from '../components/ExportExcel';
 import { accDetail, deviationPeriod, listBagian, monthLabel, periodLabel } from '../lib/dpr';
 import type { Lang } from '../lib/dpr';
 
@@ -98,7 +99,27 @@ export default function ForecastDeviasi() {
             {bagianList.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
         </label>
-        {/* Tombol Unduh Excel dipasang di Tahap 6 (ekspor). */}
+        <ExportExcel spec={() => {
+          const siteName = data.sites.find((s) => s.code === f.site)?.name || f.site;
+          const num = (fa: number[], ra: number[]) => {
+            if (!nc) return ['', ''];
+            const a = cs(fa), e = cs(ra) - a;
+            return [e, a ? +((e / a) * 100).toFixed(2) : 0];
+          };
+          const pct = (a: number | null) => (a === null ? '' : +(a * 100).toFixed(2));
+          const R = D.items.map((x) => [
+            x.k, x.nama, x.uom, sum(x.fc), sum(x.re), ...num(x.fc, x.re),
+            pct(mean(x.ac.filter((v): v is number => v !== null))),
+          ]);
+          if (n) R.push([tr('Total / rata-rata'), '', '', sum(mf), sum(mr), ...num(mf, mr),
+            pct(mean(D.mon.filter((m) => m.has).map((m) => m.acc)))]);
+          return {
+            name: 'Forecast Deviasi', file: 'Forecast-Deviasi', siteName, R,
+            H: [...H.slice(0, 7), tr('Akurasi (%)')],
+            meta: [['Site', f.site === 'all' ? 'Semua site' : siteName],
+                   ['Bagian', bagian === 'all' ? 'Semua bagian' : bagian], ['Periode forecast', pl]],
+          };
+        }} />
       </div>
       {notes.map((t) => <p className="note" key={t}>{tr(t)}</p>)}
 

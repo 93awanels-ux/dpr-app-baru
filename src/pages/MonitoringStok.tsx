@@ -7,6 +7,7 @@ import { useApp } from '../context/AppContext';
 import { useDprData } from '../hooks/useDprData';
 import { setFilters, useFilters } from '../hooks/useFilters';
 import { PageTitle, PeriodRange, SiteBar } from '../components/PageParts';
+import ExportExcel, { dOnly, isoD } from '../components/ExportExcel';
 import { calcMonitoring, forecastPeriod, formatDate, formatIsoDate, periodLabel } from '../lib/dpr';
 import type { ForecastStatus, Lang, MonRow, StockLevel } from '../lib/dpr';
 
@@ -170,7 +171,19 @@ export default function MonitoringStok() {
         </div>
         <PeriodRange label={tr('Rentang periode forecast')} from={P.f} to={P.t}
                      onFrom={(v) => setFilters({ mpf: v })} onTo={(v) => setFilters({ mpt: v })} />
-        {/* Tombol Unduh Excel dipasang di Tahap 6 (ekspor). */}
+        <ExportExcel spec={() => {
+          const siteName = data.sites.find((s) => s.code === f.site)?.name || f.site;
+          return {
+            name: 'Monitoring Stok', file: 'Monitoring-Stok', H, siteName,
+            meta: [['Site', f.site === 'all' ? 'Semua site' : siteName], ['Periode forecast', pl]],
+            R: rows.map((x) => [
+              x.k, x.nama, x.uom, x.stok, +x.safety.toFixed(2), x.fb, +x.fh.toFixed(2), x.real, x.sisa,
+              x.hab ? dOnly(x.hab) : '', x.hs === 'below' ? tr('Sudah di bawah') : x.hs ? dOnly(x.hs) : '',
+              x.pw.no_pr, x.pw.qty_pr || '', isoD(x.pw.d_pr), x.pw.no_po, x.pw.qty_po || '', isoD(x.pw.d_po),
+              x.pw.vendor, x.pw.purchaser, tr(LV_TXT[x.lv]), x.sf,
+            ]),
+          };
+        }} />
       </div>
 
       <div className="hint">{tr('Geser ke samping untuk melihat kolom lainnya')}</div>

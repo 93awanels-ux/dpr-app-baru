@@ -6,6 +6,7 @@ import { useApp } from '../context/AppContext';
 import { useDprData } from '../hooks/useDprData';
 import { setFilters, useFilters } from '../hooks/useFilters';
 import { PageTitle, PeriodRange, SiteBar } from '../components/PageParts';
+import ExportExcel from '../components/ExportExcel';
 import { calcBalance, forecastPeriod, periodLabel } from '../lib/dpr';
 import type { BalanceRow, BalanceStatus, Lang } from '../lib/dpr';
 
@@ -94,7 +95,15 @@ export default function PemerataanStok() {
         </div>
         <PeriodRange label={tr('Rentang periode forecast')} from={P.f} to={P.t}
                      onFrom={(v) => setFilters({ mpf: v })} onTo={(v) => setFilters({ mpt: v })} />
-        {/* Tombol Unduh Excel dipasang di Tahap 6 (ekspor). */}
+        <ExportExcel spec={() => ({
+          name: 'Pemerataan Stok', file: 'Pemerataan-Stok', siteName: siteName(f.site),
+          H: [...H.slice(0, 3), 'Site', ...H.slice(3)],
+          meta: [['Site', f.site === 'all' ? 'Semua site' : siteName(f.site)], ['Periode forecast', pl]],
+          R: rows.map((x) => [
+            x.kode, x.nama, x.uom, siteName(x.site), x.gudangNama, x.stok, x.fb, x.re, x.sisa,
+            x.cover ?? '', x.ideal, x.d, tr(x.status), saran(x),
+          ]),
+        })} />
       </div>
 
       <div className="hint">{tr('Geser ke samping untuk melihat kolom lainnya')}</div>
