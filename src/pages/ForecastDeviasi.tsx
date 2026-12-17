@@ -7,7 +7,7 @@ import { useDprData } from '../hooks/useDprData';
 import { setFilters, useFilters } from '../hooks/useFilters';
 import { PageTitle, PeriodRange, SiteBar } from '../components/PageParts';
 import ExportExcel from '../components/ExportExcel';
-import { accDetail, deviationPeriod, listBagian, monthLabel, periodLabel } from '../lib/dpr';
+import { accDetail, BAGIAN_UNKNOWN, deviationPeriod, listBagian, monthLabel, periodLabel } from '../lib/dpr';
 import type { Lang } from '../lib/dpr';
 
 const TXT: Record<Lang, Record<string, string>> = {
@@ -96,7 +96,7 @@ export default function ForecastDeviasi() {
         <label className="sel">{tr('Bagian / user pembuat forecast')}
           <select id="bag" value={bagian} onChange={(e) => setFilters({ bagian: e.target.value })}>
             <option value="all">{tr('Semua bagian')}</option>
-            {bagianList.map((b) => <option key={b} value={b}>{b}</option>)}
+            {bagianList.map((b) => <option key={b} value={b}>{b === BAGIAN_UNKNOWN ? tr(b) : b}</option>)}
           </select>
         </label>
         <ExportExcel spec={() => {

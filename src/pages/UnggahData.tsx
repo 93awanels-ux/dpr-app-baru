@@ -83,6 +83,7 @@ const TXT = {
     clickToSelect: 'atau klik untuk memilih (.csv, .xlsx)', remove: 'Hapus', rows: 'baris',
     ready: 'siap diunggah', fixError: 'Perbaiki file yang bermasalah sebelum mengunggah.',
     okToast: 'Data berhasil diperbarui', failToast: 'Sebagian data gagal diunggah',
+    sending: 'Mengunggah…', failedLabel: 'Gagal', readyRows: 'baris siap diunggah',
   },
   en: {
     title: 'Upload Data',
@@ -92,8 +93,16 @@ const TXT = {
     clickToSelect: 'or click to choose a file (.csv, .xlsx)', remove: 'Remove', rows: 'rows',
     ready: 'ready to upload', fixError: 'Fix files with problems before uploading.',
     okToast: 'Data updated successfully', failToast: 'Some data failed to upload',
+    sending: 'Uploading…', failedLabel: 'Failed', readyRows: 'rows ready to upload',
   },
 };
+
+// Pesan yang belum ada di kamus bahasa (src/i18n/en.ts); dicek lebih dulu sebelum kamus umum
+const MSG_EN: [string, string][] = [
+  ['Kode material kosong di baris ', 'Empty material code at row '],
+  ['Gudang kosong di baris ', 'Empty warehouse at row '],
+  ['File tidak bisa dibaca.', 'The file could not be read.'],
+];
 
 /* ───────────────────────── Util & Tipe ───────────────────────── */
 
@@ -189,8 +198,13 @@ const EMPTY: StagedMap = { stok: null, fc: null, real: null, pr: null, map: null
 /* ───────────────────────── Halaman ───────────────────────── */
 
 export default function UnggahData() {
-  const { lang, toast, refreshUpdated } = useApp();
+  const { lang, tr, toast, refreshUpdated } = useApp();
   const t = TXT[lang];
+  const msg = (x: string) => {
+    if (lang !== 'en') return x;
+    const m = MSG_EN.find(([a]) => x.startsWith(a));
+    return m ? m[1] + x.slice(m[0].length) : tr(x);
+  };
 
   const [upsite, setUpsite] = useState('all');
   const [staged, setStaged] = useState<StagedMap>(EMPTY);
@@ -282,13 +296,13 @@ export default function UnggahData() {
 
   const tagFor = (k: Kind, st: Staged): ReactNode => {
     const pr = prepared[k];
-    if (st.state === 'uploading') return <span className="tag inf">Mengunggah…</span>;
+    if (st.state === 'uploading') return <span className="tag inf">{t.sending}</span>;
     if (st.state === 'done' && st.result?.ok)
-      return <span className="tag ok">Berhasil: {(st.result.n ?? 0).toLocaleString()} baris untuk site {st.result.sites}.</span>;
-    if (st.state === 'failed' && st.result) return <span className="tag bad">Gagal: {st.result.err}</span>;
-    if (st.parseErr) return <span className="tag bad">{st.parseErr}</span>;
-    if (pr && 'err' in pr) return <span className="tag bad">{pr.err.join('')}</span>;
-    if (pr) return <span className="tag ok">{pr.rows.length.toLocaleString()} baris siap diunggah · {pr.sites.join(', ')}</span>;
+      return <span className="tag ok">{tr('Berhasil: ')}{(st.result.n ?? 0).toLocaleString()}{tr(' baris')}{tr(' untuk site ')}{st.result.sites}.</span>;
+    if (st.state === 'failed' && st.result) return <span className="tag bad">{t.failedLabel}: {st.result.err}</span>;
+    if (st.parseErr) return <span className="tag bad">{msg(st.parseErr)}</span>;
+    if (pr && 'err' in pr) return <span className="tag bad">{msg(pr.err.join(''))}</span>;
+    if (pr) return <span className="tag ok">{pr.rows.length.toLocaleString()} {t.readyRows} · {pr.sites.join(', ')}</span>;
     return null;
   };
 
@@ -296,7 +310,7 @@ export default function UnggahData() {
     <>
       <h2 className="ttl">
         {t.title}
-        <span className="info" tabIndex={0} role="button" aria-label="Informasi">
+        <span className="info" tabIndex={0} role="button" aria-label={tr('Informasi')}>
           <i>i</i>
           <span className="tip">{t.info}</span>
         </span>
