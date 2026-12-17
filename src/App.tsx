@@ -15,7 +15,6 @@ import MonitoringStok from './pages/MonitoringStok';
 import PemerataanStok from './pages/PemerataanStok';
 import UnggahData from './pages/UnggahData';
 
-// Halaman lama (masih membawa Sidebar/TopBar sendiri) — dipindah ke MainLayout satu per satu
 import ForecastDeviasi from './pages/ForecastDeviasi';
 
 function Home() {
@@ -37,17 +36,13 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/update-password" element={<UpdatePassword />} />
 
-          {/* Wajib login — halaman lama (belum memakai MainLayout) */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/forecast-deviasi" element={<ForecastDeviasi />} />
-          </Route>
-
           {/* Wajib login — memakai MainLayout */}
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/monitoring-stok" element={<MonitoringStok />} />
               <Route path="/pemerataan-stok" element={<PemerataanStok />} />
+              <Route path="/forecast-deviasi" element={<ForecastDeviasi />} />
               {/* Khusus admin */}
               <Route element={<ProtectedRoute adminOnly />}>
                 <Route path="/unggah-data" element={<UnggahData />} />
