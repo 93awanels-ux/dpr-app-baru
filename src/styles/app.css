@@ -250,3 +250,13 @@
     /* ── Pastikan latar menutupi seluruh layar ── */
     .dpr-app{min-height:100vh}
     
+
+    /* ── Header untuk layar sangat sempit (≤380px): judul tidak tertutup pilihan bahasa ── */
+    @media(max-width:380px){
+    .dpr-app .top{padding:8px 10px}
+    .dpr-app .top .bar{gap:6px}
+    .dpr-app .top select{max-width:104px;font-size:11.5px}
+    .dpr-app .ht h1{font-size:10px;letter-spacing:0}
+    .dpr-app .top .ggf img{height:26px}
+    .dpr-app .ib{width:36px;height:36px}
+    }
