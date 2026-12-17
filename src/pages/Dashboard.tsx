@@ -21,6 +21,7 @@ import {
   periodLabel,
   sum,
 } from '../lib/dpr';
+import ExportDashboard from '../components/ExportDashboard';
 import type { AccMonth, Lang, MonRow, PrStage } from '../lib/dpr';
 
 /* ───────────────────────── Teks tambahan (di luar kamus prototipe) ───────────────────────── */
@@ -236,7 +237,7 @@ function AccLine({ M, tr }: { M: AccMonth[]; tr: (s: string) => string }) {
 const TAG_CLS: Record<PrStage, string> = { pr0: 'bad', pr1: 'warn', po0: 'warn', po1: 'ok' };
 
 export default function Dashboard() {
-  const { lang, tr } = useApp();
+  const { lang, tr, updatedAt } = useApp();
   const { data, now, loading, error, reload } = useDprData();
   const [f] = useFilters();
   const locale = lang === 'en' ? 'en-US' : 'id-ID';
@@ -261,6 +262,11 @@ export default function Dashboard() {
     </h2>
   );
 
+  const siteName = sites.find((s) => s.code === f.site)?.name || f.site;
+  const updatedText = updatedAt
+    ? ` · ${lang === 'en' ? 'Data updated' : 'Data diperbarui'}: ${updatedAt.toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+    : '';
+
   const siteBar = (
     <div className="sites">
       <label className="sel">Site
@@ -270,6 +276,12 @@ export default function Dashboard() {
         </select>
       </label>
       <span className="chip">{tr('Periode forecast: ')}{periodLabel(P.os, now, lang)}</span>
+      {data.stok.length > 0 && !error && (
+        <ExportDashboard
+          fileSite={f.site === 'all' ? 'Semua site' : siteName}
+          subtitle={`Site: ${f.site === 'all' ? tr('Semua site') : siteName} · ${tr('Periode forecast: ')}${periodLabel(P.os, now, lang)}${updatedText}`}
+        />
+      )}
     </div>
   );
 
@@ -419,7 +431,6 @@ export default function Dashboard() {
         <AccLine M={M} tr={tr} />
         <Src label="Forecast deviasi" to="/forecast-deviasi" tr={tr} />
       </div>
-      {/* Tombol Unduh PDF/JPG pada Dashboard dipasang di Tahap 6 (ekspor). */}
     </>
   );
 }
