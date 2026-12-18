@@ -18,6 +18,15 @@ type Kind = 'stok' | 'fc' | 'real' | 'pr' | 'map';
 const KINDS: Kind[] = ['stok', 'fc', 'real', 'pr', 'map'];
 const UPLOAD_ORDER: Kind[] = ['map', 'stok', 'fc', 'real', 'pr'];
 
+// Nama data dalam kalimat konfirmasi hapus
+const WHAT: Record<Kind, { id: string; en: string }> = {
+  stok: { id: 'data stok', en: 'stock data' },
+  fc: { id: 'data forecast', en: 'forecast data' },
+  real: { id: 'data realisasi', en: 'actual data' },
+  pr: { id: 'data pengadaan (PR/PO)', en: 'procurement data (PR/PO)' },
+  map: { id: 'pemetaan bagian', en: 'team mapping' },
+};
+
 const RPC: Record<Kind, string> = {
   stok: 'import_stock', fc: 'import_forecast', real: 'import_actual',
   pr: 'import_procurement', map: 'import_team_map',
@@ -80,20 +89,32 @@ const TXT = {
     info: 'Format CSV atau Excel (.xlsx). Nama kolom harus sama persis. Bulan ditulis dengan format TTTT-BB.',
     site: 'Site Tujuan', allSites: 'Sesuai kolom site di file (wajib diisi)',
     uploadAll: 'Unggah Semua Data', uploading: 'Mengunggah...', dragDrop: 'Tarik dan lepas file di sini',
-    clickToSelect: 'atau klik untuk memilih (.csv, .xlsx)', remove: 'Hapus', rows: 'baris',
+    clickToSelect: 'atau klik untuk memilih (.csv, .xlsx)', remove: 'Hapus file', rows: 'baris',
     ready: 'siap diunggah', fixError: 'Perbaiki file yang bermasalah sebelum mengunggah.',
     okToast: 'Data berhasil diperbarui', failToast: 'Sebagian data gagal diunggah',
     sending: 'Mengunggah…', failedLabel: 'Gagal', readyRows: 'baris siap diunggah',
+    delBtn: 'Hapus semua data', delCancel: 'Batal', delYes: 'Ya, hapus semua', delBusy: 'Menghapus…',
+    delAllSites: 'di semua site', delOneSite: 'untuk site ',
+    delAsk: (what: string, scope: string) => `Hapus SEMUA ${what} ${scope}? Tindakan ini tidak bisa dibatalkan.`,
+    delType: 'Ketik HAPUS untuk melanjutkan', delWord: 'HAPUS',
+    delDone: (n: number, scope: string) => `Terhapus: ${n.toLocaleString()} baris ${scope}.`,
+    delFailed: 'Gagal menghapus', delToast: 'Data berhasil dihapus',
   },
   en: {
     title: 'Upload Data',
     info: 'CSV or Excel (.xlsx) format. Column names must match exactly. Write months as YYYY-MM.',
     site: 'Target Site', allSites: 'Follow the site column in the file (required)',
     uploadAll: 'Upload All Data', uploading: 'Uploading...', dragDrop: 'Drag and drop a file here',
-    clickToSelect: 'or click to choose a file (.csv, .xlsx)', remove: 'Remove', rows: 'rows',
+    clickToSelect: 'or click to choose a file (.csv, .xlsx)', remove: 'Remove file', rows: 'rows',
     ready: 'ready to upload', fixError: 'Fix files with problems before uploading.',
     okToast: 'Data updated successfully', failToast: 'Some data failed to upload',
     sending: 'Uploading…', failedLabel: 'Failed', readyRows: 'rows ready to upload',
+    delBtn: 'Delete all data', delCancel: 'Cancel', delYes: 'Yes, delete all', delBusy: 'Deleting…',
+    delAllSites: 'at all sites', delOneSite: 'for site ',
+    delAsk: (what: string, scope: string) => `Delete ALL ${what} ${scope}? This cannot be undone.`,
+    delType: 'Type DELETE to continue', delWord: 'DELETE',
+    delDone: (n: number, scope: string) => `Deleted: ${n.toLocaleString()} rows ${scope}.`,
+    delFailed: 'Delete failed', delToast: 'Data deleted successfully',
   },
 };
 
@@ -210,6 +231,11 @@ export default function UnggahData() {
   const [staged, setStaged] = useState<StagedMap>(EMPTY);
   const [drag, setDrag] = useState<Kind | null>(null);
   const [busy, setBusy] = useState(false);
+  // Hapus semua data: kartu yang sedang meminta konfirmasi, kata ketikan, kartu yang sedang menghapus, hasil per kartu
+  const [confirmK, setConfirmK] = useState<Kind | null>(null);
+  const [typed, setTyped] = useState('');
+  const [delBusy, setDelBusy] = useState<Kind | null>(null);
+  const [delRes, setDelRes] = useState<Partial<Record<Kind, { ok: boolean; text: string }>>>({});
 
   const patch = (k: Kind, p: Partial<Staged>) =>
     setStaged((prev) => ({ ...prev, [k]: prev[k] ? { ...(prev[k] as Staged), ...p } : prev[k] }));
@@ -294,6 +320,37 @@ export default function UnggahData() {
     setBusy(false);
   }
 
+  // Lingkup hapus mengikuti pilihan Site Tujuan: satu site, atau semua site bila "Sesuai kolom site di file"
+  const scopeText = upsite === 'all' ? t.delAllSites : t.delOneSite + upsite;
+  const needType = upsite === 'all';
+  const typedOk = !needType || ['HAPUS', 'DELETE'].includes(typed.trim().toUpperCase());
+
+  function askDelete(k: Kind) {
+    setConfirmK(k);
+    setTyped('');
+    setDelRes((p) => ({ ...p, [k]: undefined }));
+  }
+
+  async function deleteAll(k: Kind) {
+    setDelBusy(k);
+    try {
+      const { data, error } = await supabase.rpc('clear_data', {
+        p_kind: k,
+        p_site: upsite === 'all' ? null : SITE_CODES[upsite],
+      });
+      if (error) throw new Error(error.message);
+      setDelRes((p) => ({ ...p, [k]: { ok: true, text: t.delDone(Number(data) || 0, scopeText) } }));
+      invalidateDprData();
+      void refreshUpdated();
+      toast(t.delToast);
+    } catch (e) {
+      setDelRes((p) => ({ ...p, [k]: { ok: false, text: t.delFailed + ': ' + (e instanceof Error ? e.message : String(e)) } }));
+    }
+    setConfirmK(null);
+    setTyped('');
+    setDelBusy(null);
+  }
+
   const tagFor = (k: Kind, st: Staged): ReactNode => {
     const pr = prepared[k];
     if (st.state === 'uploading') return <span className="tag inf">{t.sending}</span>;
@@ -365,6 +422,42 @@ export default function UnggahData() {
                     </div>
                     {tagFor(c.k, st)}
                   </>
+                )}
+              </div>
+
+              <div className="msg">
+                {delRes[c.k] && (
+                  <span className={`tag ${delRes[c.k]?.ok ? 'ok' : 'bad'}`}>{delRes[c.k]?.text}</span>
+                )}
+                {confirmK === c.k ? (
+                  <div role="alertdialog" aria-label={t.delBtn}>
+                    <p style={{ margin: '8px 0', fontWeight: 600 }}>
+                      {t.delAsk(lang === 'id' ? WHAT[c.k].id : WHAT[c.k].en, scopeText)}
+                    </p>
+                    {needType && (
+                      <input
+                        type="text" value={typed} autoComplete="off" placeholder={t.delType} aria-label={t.delType}
+                        onChange={(e) => setTyped(e.target.value)}
+                        style={{ display: 'block', margin: '0 0 8px', padding: '6px 8px', width: '100%', boxSizing: 'border-box' }}
+                      />
+                    )}
+                    <button
+                      className="lnk" style={{ color: 'var(--bad)', fontWeight: 600, marginRight: 12 }}
+                      disabled={delBusy !== null || !typedOk} onClick={() => void deleteAll(c.k)}
+                    >
+                      {delBusy === c.k ? t.delBusy : t.delYes}
+                    </button>
+                    <button className="lnk" disabled={delBusy !== null} onClick={() => { setConfirmK(null); setTyped(''); }}>
+                      {t.delCancel}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    className="lnk" style={{ color: 'var(--bad)', marginTop: 6 }}
+                    disabled={busy || delBusy !== null} onClick={() => askDelete(c.k)}
+                  >
+                    {t.delBtn}
+                  </button>
                 )}
               </div>
             </div>
