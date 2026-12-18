@@ -92,6 +92,8 @@ export default function Login() {
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md bg-white p-8 sm:p-10 rounded-2xl shadow-xl border border-slate-100">
           <div className="mb-8">
+            {/* Logo hanya di HP/tablet; di layar lebar logo sudah ada di panel kiri */}
+            <img src="/ggf-logo.png" alt="Great Giant Foods" className="lg:hidden h-16 w-auto object-contain mb-6" />
             <h2 className="text-3xl font-bold text-slate-800 mb-2">{t.signInTitle}</h2>
             <p className="text-slate-500 text-sm">{t.signInSubtitle}</p>
           </div>
