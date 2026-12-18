@@ -35,36 +35,36 @@ const RPC: Record<Kind, string> = {
 const CARDS: { k: Kind; titleId: string; titleEn: string; colsId: string; colsEn: string; updId: string; updEn: string }[] = [
   {
     k: 'stok', titleId: 'Data stok', titleEn: 'Stock Data',
-    colsId: 'Kolom: kode, nama, site, gudang, satuan, stok.',
-    colsEn: 'Columns: code, name, site, warehouse, uom, stock.',
+    colsId: 'Kolom: kelompok, kode, nama, site, gudang, satuan, stok.',
+    colsEn: 'Columns: group (kelompok), code, name, site, warehouse, uom, stock.',
     updId: 'Memperbarui: Monitoring Stok dan Pemerataan stok.',
     updEn: 'Updates: Stock Monitoring and Stock Balancing.',
   },
   {
     k: 'fc', titleId: 'Data forecast', titleEn: 'Forecast Data',
-    colsId: 'Kolom: kode, site, gudang, bulan, qty, bagian (opsional).',
-    colsEn: 'Columns: code, site, warehouse, month, qty, team (optional).',
+    colsId: 'Kolom: kelompok, kode, site, gudang, bulan, qty, bagian (opsional).',
+    colsEn: 'Columns: group (kelompok), code, site, warehouse, month, qty, team (optional).',
     updId: 'Memperbarui: Monitoring Stok, Pemerataan stok, dan Forecast deviasi.',
     updEn: 'Updates: Stock Monitoring, Stock Balancing, and Forecast Deviation.',
   },
   {
     k: 'real', titleId: 'Data realisasi', titleEn: 'Actual Data',
-    colsId: 'Kolom: kode, site, gudang, bulan, qty.',
-    colsEn: 'Columns: code, site, warehouse, month, qty.',
+    colsId: 'Kolom: kelompok, kode, site, gudang, bulan, qty.',
+    colsEn: 'Columns: group (kelompok), code, site, warehouse, month, qty.',
     updId: 'Memperbarui: Monitoring Stok dan Forecast deviasi.',
     updEn: 'Updates: Stock Monitoring and Forecast Deviation.',
   },
   {
     k: 'pr', titleId: 'Data pengadaan (PR/PO)', titleEn: 'Procurement Data (PR/PO)',
-    colsId: 'Kolom: kode, site, no_pr, qty_pr, delivery_pr, no_po, qty_po, delivery_po, vendor, purchaser.',
-    colsEn: 'Columns: code, site, no_pr, qty_pr, delivery_pr, no_po, qty_po, delivery_po, vendor, purchaser.',
+    colsId: 'Kolom: kelompok, kode, site, no_pr, qty_pr, delivery_pr, no_po, qty_po, delivery_po, vendor, purchaser.',
+    colsEn: 'Columns: group (kelompok), code, site, no_pr, qty_pr, delivery_pr, no_po, qty_po, delivery_po, vendor, purchaser.',
     updId: 'Memperbarui: Monitoring Stok.',
     updEn: 'Updates: Stock Monitoring.',
   },
   {
     k: 'map', titleId: 'Data bagian', titleEn: 'Team Data',
-    colsId: 'Kolom: site, gudang, bagian (pemetaan storage location ke bagian pembuat forecast).',
-    colsEn: 'Columns: site, warehouse, team (mapping of storage location to the team).',
+    colsId: 'Kolom: kelompok, site, gudang, bagian (pemetaan storage location ke bagian pembuat forecast).',
+    colsEn: 'Columns: group (kelompok), site, warehouse, team (mapping of storage location to the team).',
     updId: 'Memperbarui: Forecast deviasi.',
     updEn: 'Updates: Forecast Deviation.',
   },
@@ -77,10 +77,11 @@ const AL: Record<string, string> = {
   material: 'kode', material_description: 'nama', unit_of_measure: 'satuan', uom: 'satuan',
   storage_location: 'gudang', sloc: 'gudang', current_stock: 'stok',
   delivery_date_pr: 'delivery_pr', delivery_date_po: 'delivery_po',
+  grup: 'kelompok', group: 'kelompok', material_group: 'kelompok', kelompok_material: 'kelompok',
 };
 const REQ: Record<Kind, string[]> = {
-  map: ['gudang', 'bagian'], pr: ['kode'], stok: ['kode', 'nama', 'gudang', 'stok'],
-  fc: ['kode', 'gudang', 'qty'], real: ['kode', 'gudang', 'qty'],
+  map: ['kelompok', 'gudang', 'bagian'], pr: ['kelompok', 'kode'], stok: ['kelompok', 'kode', 'nama', 'gudang', 'stok'],
+  fc: ['kelompok', 'kode', 'gudang', 'qty'], real: ['kelompok', 'kode', 'gudang', 'qty'],
 };
 
 const TXT = {
@@ -96,9 +97,9 @@ const TXT = {
     delBtn: 'Hapus semua data', delCancel: 'Batal', delYes: 'Ya, hapus semua', delBusy: 'Menghapus…',
     delAllSites: 'di semua site', delOneSite: 'untuk site ',
     delFailed: 'Gagal menghapus', delToast: 'Data berhasil dihapus',
-    grupLabel: 'Kelompok', grupNeed: 'Pilih kelompok material (Packaging Material atau Support Material) di bagian atas layar sebelum mengunggah atau menghapus data.',
-    grupNow: (g: string) => `Data diunggah dan dihapus untuk kelompok: ${g}.`,
-    grupNowSub: 'Ganti kelompok lewat pilihan Kelompok material di bagian atas layar.',
+    grupFromFile: 'Kelompok material ditentukan oleh kolom kelompok di setiap file.',
+    grupDel: (g: string) => `Hapus semua data berlaku untuk kelompok: ${g} (ganti lewat pilihan Kelompok material di bagian atas layar).`,
+    grupDelNeed: 'Untuk Hapus semua data, pilih kelompok material di bagian atas layar.',
     delAskG: (what: string, scope: string, g: string) => `Hapus SEMUA ${what} ${scope} untuk kelompok ${g}? Tindakan ini tidak bisa dibatalkan. Kelompok lain tidak terpengaruh.`,
     delTypeG: (w: string) => `Ketik ${w} untuk melanjutkan`,
     delDoneG: (n: number, scope: string, g: string) => `Terhapus: ${n.toLocaleString()} baris ${scope}, kelompok ${g}.`,
@@ -115,9 +116,9 @@ const TXT = {
     delBtn: 'Delete all data', delCancel: 'Cancel', delYes: 'Yes, delete all', delBusy: 'Deleting…',
     delAllSites: 'at all sites', delOneSite: 'for site ',
     delFailed: 'Delete failed', delToast: 'Data deleted successfully',
-    grupLabel: 'Group', grupNeed: 'Choose a material group (Packaging Material or Support Material) at the top of the screen before uploading or deleting data.',
-    grupNow: (g: string) => `Data is uploaded and deleted for group: ${g}.`,
-    grupNowSub: 'Change the group with the Material group selector at the top of the screen.',
+    grupFromFile: 'The material group is taken from the group (kelompok) column in each file.',
+    grupDel: (g: string) => `Delete all data applies to group: ${g} (change it with the Material group selector at the top of the screen).`,
+    grupDelNeed: 'To use Delete all data, choose a material group at the top of the screen.',
     delAskG: (what: string, scope: string, g: string) => `Delete ALL ${what} ${scope} for group ${g}? This cannot be undone. Other groups are not affected.`,
     delTypeG: (w: string) => `Type ${w} to continue`,
     delDoneG: (n: number, scope: string, g: string) => `Deleted: ${n.toLocaleString()} rows ${scope}, group ${g}.`,
@@ -133,13 +134,15 @@ const MSG_EN: [string, string][] = [
   ['Kode material kosong di baris ', 'Empty material code at row '],
   ['Gudang kosong di baris ', 'Empty warehouse at row '],
   ['File tidak bisa dibaca.', 'The file could not be read.'],
+  ['Kolom kelompok kosong di baris ', 'Empty group (kelompok) at row '],
+  ['Kelompok tidak dikenal di baris ', 'Unknown group at row '],
 ];
 
 /* ───────────────────────── Util & Tipe ───────────────────────── */
 
 type Row = Record<string, unknown>;
 type DbRow = Record<string, string | number | null>;
-type Prepared = { rows: DbRow[]; sites: string[] } | { err: string[] };
+type Prepared = { rows: DbRow[]; sites: string[]; grups: string[] } | { err: string[] };
 
 const pad2 = (n: number | string) => String(n).padStart(2, '0');
 const str = (v: unknown) => (v == null ? '' : String(v).trim());
@@ -148,6 +151,12 @@ const str = (v: unknown) => (v == null ? '' : String(v).trim());
 const siteCanon = (x: string) => {
   const f = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
   return SITES.find((v) => f(v) === f(x) || f(SITE_CODES[v]) === f(x)) || '';
+};
+
+// Kolom kelompok di file: "Packaging Material", "Support Material" (juga "packaging" / "support")
+const grupCanon = (x: string): string => {
+  const f = x.toLowerCase().replace(/[^a-z]/g, '');
+  return f.startsWith('packaging') ? 'packaging' : f.startsWith('support') ? 'support' : '';
 };
 
 function toIso(v: unknown): string {
@@ -169,6 +178,7 @@ function prepare(k: Kind, raw: Row[], upsite: string): Prepared {
 
   const out: DbRow[] = [];
   const sites = new Set<string>();
+  const grups = new Set<string>();
   for (const r of raw) {
     const n = String(out.length + 2);
     const sv = str(r.site);
@@ -177,20 +187,25 @@ function prepare(k: Kind, raw: Row[], upsite: string): Prepared {
     if (upsite !== 'all' && sg !== upsite) return { err: ['Baris ', n, ' berisi site ', sg, ', berbeda dari Site tujuan.'] };
     sites.add(sg);
 
+    const kg = str(r.kelompok);
+    const gg = grupCanon(kg);
+    if (!gg) return { err: kg ? ['Kelompok tidak dikenal di baris ', n, ': ', kg, ' (Packaging Material / Support Material).'] : ['Kolom kelompok kosong di baris ', n] };
+    grups.add(gg);
+
     const kode = str(r.kode);
     const gudang = str(r.gudang);
 
     if (k === 'map') {
       const bagian = str(r.bagian);
       if (!gudang || !bagian) return { err: ['Gudang atau bagian kosong di baris ', n] };
-      out.push({ site_code: sg, warehouse_code: gudang, team: bagian });
+      out.push({ site_code: sg, grup: gg, warehouse_code: gudang, team: bagian });
       continue;
     }
     if (!kode) return { err: ['Kode material kosong di baris ', n] };
 
     if (k === 'pr') {
       out.push({
-        material: kode, site_code: sg,
+        material: kode, site_code: sg, grup: gg,
         pr_no: str(r.no_pr) || null, pr_qty: Number(r.qty_pr) || 0, pr_delivery: toIso(r.delivery_pr) || null,
         po_no: str(r.no_po) || null, po_qty: Number(r.qty_po) || 0, po_delivery: toIso(r.delivery_po) || null,
         vendor: str(r.vendor) || null, purchaser: str(r.purchaser) || null,
@@ -203,7 +218,7 @@ function prepare(k: Kind, raw: Row[], upsite: string): Prepared {
 
     if (k === 'stok') {
       out.push({
-        material: kode, description: str(r.nama), site_code: sg, warehouse: gudang,
+        material: kode, description: str(r.nama), site_code: sg, grup: gg, warehouse: gudang,
         uom: str(r.satuan) || 'PCS', qty,
       });
       continue;
@@ -213,15 +228,15 @@ function prepare(k: Kind, raw: Row[], upsite: string): Prepared {
     const m = /(\d{4})-(\d{1,2})/.exec(bt);
     if (!m || +m[2] < 1 || +m[2] > 12) return { err: ['Format bulan salah di baris ', n, '. Gunakan TTTT-BB.'] };
     const month = m[1] + '-' + pad2(m[2]) + '-01';
-    out.push({ material: kode, site_code: sg, warehouse: gudang, month, qty });
+    out.push({ material: kode, site_code: sg, grup: gg, warehouse: gudang, month, qty });
   }
-  return { rows: out, sites: [...sites] };
+  return { rows: out, sites: [...sites], grups: [...grups] };
 }
 
 interface Staged {
   name: string; count: number; raw: Row[]; parseErr: string;
   state: 'staged' | 'uploading' | 'done' | 'failed';
-  result: { ok: boolean; n?: number; sites?: string; err?: string } | null;
+  result: { ok: boolean; n?: number; sites?: string; grups?: string; err?: string } | null;
 }
 type StagedMap = Record<Kind, Staged | null>;
 const EMPTY: StagedMap = { stok: null, fc: null, real: null, pr: null, map: null };
@@ -291,10 +306,9 @@ export default function UnggahData() {
   const hasErr = (k: Kind) => !!staged[k]?.parseErr || (!!prepared[k] && 'err' in (prepared[k] as Prepared));
   const readyKinds = KINDS.filter((k) => pending(k) && !hasErr(k) && prepared[k]);
   const problemKinds = KINDS.filter((k) => pending(k) && hasErr(k));
-  const canUpload = grupOk && !busy && readyKinds.length > 0 && problemKinds.length === 0;
+  const canUpload = !busy && readyKinds.length > 0 && problemKinds.length === 0;
 
   async function uploadAll() {
-    if (!grupOk) return;
     setBusy(true);
     let ok = 0;
     let fail = 0;
@@ -304,18 +318,21 @@ export default function UnggahData() {
       patch(k, { state: 'uploading', result: null });
       try {
         // Kelompokkan per site, dan ubah nama site (Terbanggi) menjadi kode (TER) untuk database.
+        // dan per kelompok (kolom kelompok di file) — satu panggilan per pasangan (site, kelompok).
         const bySite: Record<string, DbRow[]> = {};
         pr.rows.forEach((r) => {
           const code = SITE_CODES[r.site_code as string] ?? (r.site_code as string);
-          (bySite[code] ||= []).push({ ...r, site_code: code });
+          const { grup: g, ...rest } = r;
+          (bySite[code + '|' + String(g)] ||= []).push({ ...rest, site_code: code });
         });
 
-        for (const [site, rows] of Object.entries(bySite)) {
+        for (const [key, rows] of Object.entries(bySite)) {
+          const [site, g] = key.split('|');
           const args: Record<string, unknown> = {
             p_site: site,
             p_file: staged[k]?.name || 'upload',
             p_rows: rows,
-            p_grup: grup,
+            p_grup: g,
           };
           if (k === 'stok') args.p_snapshot_date = new Date().toISOString().slice(0, 10);
           const { error } = await supabase.rpc(RPC[k], args);
@@ -323,7 +340,7 @@ export default function UnggahData() {
         }
 
         ok++;
-        patch(k, { state: 'done', raw: [], result: { ok: true, n: pr.rows.length, sites: pr.sites.join(', ') } });
+        patch(k, { state: 'done', raw: [], result: { ok: true, n: pr.rows.length, sites: pr.sites.join(', '), grups: pr.grups.map((x) => GRUP_NAME[x]).join(', ') } });
       } catch (e) {
         fail++;
         patch(k, { state: 'failed', result: { ok: false, err: e instanceof Error ? e.message : String(e) } });
@@ -372,11 +389,11 @@ export default function UnggahData() {
     const pr = prepared[k];
     if (st.state === 'uploading') return <span className="tag inf">{t.sending}</span>;
     if (st.state === 'done' && st.result?.ok)
-      return <span className="tag ok">{tr('Berhasil: ')}{(st.result.n ?? 0).toLocaleString()}{tr(' baris')}{tr(' untuk site ')}{st.result.sites}.</span>;
+      return <span className="tag ok">{tr('Berhasil: ')}{(st.result.n ?? 0).toLocaleString()}{tr(' baris')}{tr(' untuk site ')}{st.result.sites} · {st.result.grups}.</span>;
     if (st.state === 'failed' && st.result) return <span className="tag bad">{t.failedLabel}: {st.result.err}</span>;
     if (st.parseErr) return <span className="tag bad">{msg(st.parseErr)}</span>;
     if (pr && 'err' in pr) return <span className="tag bad">{msg(pr.err.join(''))}</span>;
-    if (pr) return <span className="tag ok">{pr.rows.length.toLocaleString()} {t.readyRows} · {pr.sites.join(', ')}</span>;
+    if (pr) return <span className="tag ok">{pr.rows.length.toLocaleString()} {t.readyRows} · {pr.grups.map((x) => GRUP_NAME[x]).join(', ')} · {pr.sites.join(', ')}</span>;
     return null;
   };
 
@@ -391,13 +408,11 @@ export default function UnggahData() {
       </h2>
 
       <div className="msg" style={{ marginBottom: 12 }}>
+        <span className="tag inf">{t.grupFromFile}</span>{' '}
         {grupOk ? (
-          <>
-            <span className="tag inf">{t.grupNow(grupName)}</span>{' '}
-            <span className="hintx">{t.grupNowSub}</span>
-          </>
+          <span className="hintx">{t.grupDel(grupName)}</span>
         ) : (
-          <span className="tag bad">{t.grupNeed}</span>
+          <span className="hintx">{t.grupDelNeed}</span>
         )}
       </div>
 
@@ -418,7 +433,6 @@ export default function UnggahData() {
           return (
             <div className="card" key={c.k}>
               <h2>{title}</h2>
-              <p><span className={`tag ${grupOk ? 'inf' : 'bad'}`}>{t.grupLabel}: {grupOk ? grupName : '—'}</span></p>
               <p>{lang === 'id' ? c.colsId : c.colsEn}</p>
               <p>{lang === 'id' ? c.updId : c.updEn}</p>
               <label
