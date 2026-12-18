@@ -260,3 +260,11 @@
     .dpr-app .top .ggf img{height:26px}
     .dpr-app .ib{width:36px;height:36px}
     }
+
+    /* ── Tahap 8: pilihan kelompok material (header di layar lebar, baris sendiri di layar sempit) ── */
+    .dpr-app .gbar{display:none}
+    @media(max-width:1000px){
+    .dpr-app .top .gsel{display:none}
+    .dpr-app .gbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+    .dpr-app .gbar select{flex:1;min-width:0;min-height:40px}
+    }

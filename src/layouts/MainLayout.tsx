@@ -2,7 +2,7 @@
 // Kerangka tunggal untuk semua halaman setelah login: TopBar + Sidebar (+ navigasi bawah di HP).
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useApp, type Lang } from '../context/AppContext';
+import { useApp, type GrupPick, type Lang } from '../context/AppContext';
 import '../styles/app.css';
 
 const BI = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -37,10 +37,16 @@ const LogoMark = () => (
   </svg>
 );
 
+const GRUP_OPTS: { v: GrupPick; label: string }[] = [
+  { v: 'all', label: 'Semua kelompok' },
+  { v: 'packaging', label: 'Packaging Material' },
+  { v: 'support', label: 'Support Material' },
+];
+
 const initial = (name: string) => (name.trim()[0] || 'U').toUpperCase();
 
 export default function MainLayout() {
-  const { lang, changeLang, toggleTheme, tr, profile, isAdmin, signOut, updatedAt, toastMsg } = useApp();
+  const { lang, changeLang, toggleTheme, tr, grup, setGrup, profile, isAdmin, signOut, updatedAt, toastMsg } = useApp();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -95,6 +101,10 @@ export default function MainLayout() {
 
         <div className="bar r">
           {stamp && <span className="chip">{tr('Data diperbarui: ')}{stamp}</span>}
+          <select className="gsel" aria-label={tr('Kelompok material')} value={grup}
+                  onChange={(e) => setGrup(e.target.value as GrupPick)}>
+            {GRUP_OPTS.map((o) => <option key={o.v} value={o.v}>{tr(o.label)}</option>)}
+          </select>
           <select aria-label="Bahasa / Language" value={lang} onChange={(e) => changeLang(e.target.value as Lang)}>
             <option value="id">Bahasa Indonesia</option>
             <option value="en">English</option>
@@ -130,6 +140,14 @@ export default function MainLayout() {
           </div>
         </div>
       </header>
+
+      {/* Layar sempit: pilihan kelompok pindah ke baris sendiri di bawah header */}
+      <div className="gbar">
+        <label htmlFor="gbar-sel">{tr('Kelompok material')}</label>
+        <select id="gbar-sel" value={grup} onChange={(e) => setGrup(e.target.value as GrupPick)}>
+          {GRUP_OPTS.map((o) => <option key={o.v} value={o.v}>{tr(o.label)}</option>)}
+        </select>
+      </div>
 
       <div className="app">
         <nav role="tablist" aria-orientation="vertical">
