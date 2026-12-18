@@ -5,6 +5,16 @@ export type SiteFilter = string;
 
 export type Lang = 'id' | 'en';
 
+/** Kelompok material (Tahap 8). */
+export type Grup = 'packaging' | 'support';
+export const GRUPS: Grup[] = ['packaging', 'support'];
+/** Pilihan tampilan: satu kelompok, atau 'all' (semua kelompok). */
+export type GrupFilter = Grup | 'all';
+export const GRUP_LABEL: Record<Grup, string> = {
+  packaging: 'Packaging Material',
+  support: 'Support Material',
+};
+
 export interface SiteInfo {
   code: string;
   name: string;
@@ -21,6 +31,8 @@ export interface StokRow {
   /** Nama gudang (ditampilkan ke pengguna). */
   gudangNama: string;
   stok: number;
+  /** Kelompok material (Tahap 8). */
+  grup?: Grup;
 }
 
 /** Forecast atau realisasi per bulan. `o` = offset bulan dari bulan berjalan (0 = bulan ini, -1 = bulan lalu). */
@@ -32,6 +44,8 @@ export interface QtyRow {
   qty: number;
   /** Bagian pembuat forecast (hanya diisi pada forecast). */
   bagian?: string;
+  /** Kelompok material (Tahap 8). */
+  grup?: Grup;
 }
 
 export interface PrRow {
@@ -45,6 +59,8 @@ export interface PrRow {
   delivery_po: string;
   vendor: string;
   purchaser: string;
+  /** Kelompok material (Tahap 8). */
+  grup?: Grup;
 }
 
 export interface DprData {

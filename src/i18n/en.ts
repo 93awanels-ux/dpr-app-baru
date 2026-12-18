@@ -4,6 +4,8 @@ export const EN_PAIRS: [string, string][] = [["Estimasi Habis = tanggal hari ini
 // Teks tambahan di luar prototipe (layout & hak akses)
 export const EXTRA_PAIRS: [string, string][] = [
   ["Memuat…", "Loading…"],
+  ["Semua kelompok", "All groups"],
+  ["Kelompok material", "Material group"],
   ["Akun Anda belum aktif atau telah dinonaktifkan. Hubungi admin.", "Your account is not active or has been deactivated. Please contact an admin."],
 ];
 EN_PAIRS.unshift(...EXTRA_PAIRS); // frasa panjang harus diproses lebih dulu

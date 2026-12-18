@@ -95,10 +95,13 @@ const TXT = {
     sending: 'Mengunggah…', failedLabel: 'Gagal', readyRows: 'baris siap diunggah',
     delBtn: 'Hapus semua data', delCancel: 'Batal', delYes: 'Ya, hapus semua', delBusy: 'Menghapus…',
     delAllSites: 'di semua site', delOneSite: 'untuk site ',
-    delAsk: (what: string, scope: string) => `Hapus SEMUA ${what} ${scope}? Tindakan ini tidak bisa dibatalkan.`,
-    delType: 'Ketik HAPUS untuk melanjutkan', delWord: 'HAPUS',
-    delDone: (n: number, scope: string) => `Terhapus: ${n.toLocaleString()} baris ${scope}.`,
     delFailed: 'Gagal menghapus', delToast: 'Data berhasil dihapus',
+    grupLabel: 'Kelompok', grupNeed: 'Pilih kelompok material (Packaging Material atau Support Material) di bagian atas layar sebelum mengunggah atau menghapus data.',
+    grupNow: (g: string) => `Data diunggah dan dihapus untuk kelompok: ${g}.`,
+    grupNowSub: 'Ganti kelompok lewat pilihan Kelompok material di bagian atas layar.',
+    delAskG: (what: string, scope: string, g: string) => `Hapus SEMUA ${what} ${scope} untuk kelompok ${g}? Tindakan ini tidak bisa dibatalkan. Kelompok lain tidak terpengaruh.`,
+    delTypeG: (w: string) => `Ketik ${w} untuk melanjutkan`,
+    delDoneG: (n: number, scope: string, g: string) => `Terhapus: ${n.toLocaleString()} baris ${scope}, kelompok ${g}.`,
   },
   en: {
     title: 'Upload Data',
@@ -111,12 +114,19 @@ const TXT = {
     sending: 'Uploading…', failedLabel: 'Failed', readyRows: 'rows ready to upload',
     delBtn: 'Delete all data', delCancel: 'Cancel', delYes: 'Yes, delete all', delBusy: 'Deleting…',
     delAllSites: 'at all sites', delOneSite: 'for site ',
-    delAsk: (what: string, scope: string) => `Delete ALL ${what} ${scope}? This cannot be undone.`,
-    delType: 'Type DELETE to continue', delWord: 'DELETE',
-    delDone: (n: number, scope: string) => `Deleted: ${n.toLocaleString()} rows ${scope}.`,
     delFailed: 'Delete failed', delToast: 'Data deleted successfully',
+    grupLabel: 'Group', grupNeed: 'Choose a material group (Packaging Material or Support Material) at the top of the screen before uploading or deleting data.',
+    grupNow: (g: string) => `Data is uploaded and deleted for group: ${g}.`,
+    grupNowSub: 'Change the group with the Material group selector at the top of the screen.',
+    delAskG: (what: string, scope: string, g: string) => `Delete ALL ${what} ${scope} for group ${g}? This cannot be undone. Other groups are not affected.`,
+    delTypeG: (w: string) => `Type ${w} to continue`,
+    delDoneG: (n: number, scope: string, g: string) => `Deleted: ${n.toLocaleString()} rows ${scope}, group ${g}.`,
   },
 };
+
+const GRUP_NAME: Record<string, string> = { packaging: 'Packaging Material', support: 'Support Material' };
+// Kata yang diketik untuk hapus massal (semua site) — nama kelompok
+const GRUP_WORD: Record<string, string> = { packaging: 'PACKAGING', support: 'SUPPORT' };
 
 // Pesan yang belum ada di kamus bahasa (src/i18n/en.ts); dicek lebih dulu sebelum kamus umum
 const MSG_EN: [string, string][] = [
@@ -219,8 +229,10 @@ const EMPTY: StagedMap = { stok: null, fc: null, real: null, pr: null, map: null
 /* ───────────────────────── Halaman ───────────────────────── */
 
 export default function UnggahData() {
-  const { lang, tr, toast, refreshUpdated } = useApp();
+  const { lang, tr, toast, refreshUpdated, grup } = useApp();
   const t = TXT[lang];
+  const grupOk = grup === 'packaging' || grup === 'support';
+  const grupName = grupOk ? GRUP_NAME[grup] : '';
   const msg = (x: string) => {
     if (lang !== 'en') return x;
     const m = MSG_EN.find(([a]) => x.startsWith(a));
@@ -279,9 +291,10 @@ export default function UnggahData() {
   const hasErr = (k: Kind) => !!staged[k]?.parseErr || (!!prepared[k] && 'err' in (prepared[k] as Prepared));
   const readyKinds = KINDS.filter((k) => pending(k) && !hasErr(k) && prepared[k]);
   const problemKinds = KINDS.filter((k) => pending(k) && hasErr(k));
-  const canUpload = !busy && readyKinds.length > 0 && problemKinds.length === 0;
+  const canUpload = grupOk && !busy && readyKinds.length > 0 && problemKinds.length === 0;
 
   async function uploadAll() {
+    if (!grupOk) return;
     setBusy(true);
     let ok = 0;
     let fail = 0;
@@ -302,6 +315,7 @@ export default function UnggahData() {
             p_site: site,
             p_file: staged[k]?.name || 'upload',
             p_rows: rows,
+            p_grup: grup,
           };
           if (k === 'stok') args.p_snapshot_date = new Date().toISOString().slice(0, 10);
           const { error } = await supabase.rpc(RPC[k], args);
@@ -323,7 +337,8 @@ export default function UnggahData() {
   // Lingkup hapus mengikuti pilihan Site Tujuan: satu site, atau semua site bila "Sesuai kolom site di file"
   const scopeText = upsite === 'all' ? t.delAllSites : t.delOneSite + upsite;
   const needType = upsite === 'all';
-  const typedOk = !needType || ['HAPUS', 'DELETE'].includes(typed.trim().toUpperCase());
+  const typeWord = grupOk ? GRUP_WORD[grup] : '';
+  const typedOk = !needType || (typeWord !== '' && typed.trim().toUpperCase() === typeWord);
 
   function askDelete(k: Kind) {
     setConfirmK(k);
@@ -332,14 +347,16 @@ export default function UnggahData() {
   }
 
   async function deleteAll(k: Kind) {
+    if (!grupOk) return;
     setDelBusy(k);
     try {
       const { data, error } = await supabase.rpc('clear_data', {
         p_kind: k,
         p_site: upsite === 'all' ? null : SITE_CODES[upsite],
+        p_grup: grup,
       });
       if (error) throw new Error(error.message);
-      setDelRes((p) => ({ ...p, [k]: { ok: true, text: t.delDone(Number(data) || 0, scopeText) } }));
+      setDelRes((p) => ({ ...p, [k]: { ok: true, text: t.delDoneG(Number(data) || 0, scopeText, grupName) } }));
       invalidateDprData();
       void refreshUpdated();
       toast(t.delToast);
@@ -373,6 +390,17 @@ export default function UnggahData() {
         </span>
       </h2>
 
+      <div className="msg" style={{ marginBottom: 12 }}>
+        {grupOk ? (
+          <>
+            <span className="tag inf">{t.grupNow(grupName)}</span>{' '}
+            <span className="hintx">{t.grupNowSub}</span>
+          </>
+        ) : (
+          <span className="tag bad">{t.grupNeed}</span>
+        )}
+      </div>
+
       <div className="tbar">
         <label className="sel">
           {t.site}
@@ -390,6 +418,7 @@ export default function UnggahData() {
           return (
             <div className="card" key={c.k}>
               <h2>{title}</h2>
+              <p><span className={`tag ${grupOk ? 'inf' : 'bad'}`}>{t.grupLabel}: {grupOk ? grupName : '—'}</span></p>
               <p>{lang === 'id' ? c.colsId : c.colsEn}</p>
               <p>{lang === 'id' ? c.updId : c.updEn}</p>
               <label
@@ -432,11 +461,11 @@ export default function UnggahData() {
                 {confirmK === c.k ? (
                   <div role="alertdialog" aria-label={t.delBtn}>
                     <p style={{ margin: '8px 0', fontWeight: 600 }}>
-                      {t.delAsk(lang === 'id' ? WHAT[c.k].id : WHAT[c.k].en, scopeText)}
+                      {t.delAskG(lang === 'id' ? WHAT[c.k].id : WHAT[c.k].en, scopeText, grupName)}
                     </p>
                     {needType && (
                       <input
-                        type="text" value={typed} autoComplete="off" placeholder={t.delType} aria-label={t.delType}
+                        type="text" value={typed} autoComplete="off" placeholder={t.delTypeG(typeWord)} aria-label={t.delTypeG(typeWord)}
                         onChange={(e) => setTyped(e.target.value)}
                         style={{ display: 'block', margin: '0 0 8px', padding: '6px 8px', width: '100%', boxSizing: 'border-box' }}
                       />
@@ -454,7 +483,7 @@ export default function UnggahData() {
                 ) : (
                   <button
                     className="lnk" style={{ color: 'var(--bad)', marginTop: 6 }}
-                    disabled={busy || delBusy !== null} onClick={() => askDelete(c.k)}
+                    disabled={!grupOk || busy || delBusy !== null} onClick={() => askDelete(c.k)}
                   >
                     {t.delBtn}
                   </button>
