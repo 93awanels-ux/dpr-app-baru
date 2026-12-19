@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useApp, type GrupPick, type Lang } from '../context/AppContext';
+import { FlagEN, FlagID } from '../components/Flags';
 import '../styles/app.css';
 
 const BI = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -43,6 +44,11 @@ const GRUP_OPTS: { v: GrupPick; label: string }[] = [
   { v: 'support', label: 'Support Material' },
 ];
 
+const LANGS: { v: Lang; code: string; name: string; flag: ReactNode }[] = [
+  { v: 'en', code: 'En', name: 'English', flag: <FlagEN /> },
+  { v: 'id', code: 'Id', name: 'Bahasa Indonesia', flag: <FlagID /> },
+];
+
 const initial = (name: string) => (name.trim()[0] || 'U').toUpperCase();
 
 export default function MainLayout() {
@@ -53,16 +59,19 @@ export default function MainLayout() {
   const menuRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const mainRef = useRef<HTMLElement>(null);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
 
   // Tutup menu profil saat klik di luar / tekan Esc
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const t = e.target as Node;
+      if (!langRef.current?.contains(t)) setLangOpen(false);
       if (menuRef.current?.contains(t) || btnRef.current?.contains(t)) return;
       setMenuOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setMenuOpen(false); btnRef.current?.focus(); }
+      if (e.key === 'Escape') { setMenuOpen(false); setLangOpen(false); btnRef.current?.focus(); }
     };
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
@@ -72,11 +81,13 @@ export default function MainLayout() {
   // Tiap pindah halaman: tutup menu, gulir ke atas, putar animasi masuk
   useEffect(() => {
     setMenuOpen(false);
+    setLangOpen(false);
     window.scrollTo(0, 0);
     const m = mainRef.current;
     if (m) { m.classList.remove('anim'); void m.offsetWidth; m.classList.add('anim'); }
   }, [pathname]);
 
+  const cur = LANGS.find((l) => l.v === lang) ?? LANGS[0];
   const items = NAV.filter((n) => !n.adminOnly || isAdmin);
   const name = profile?.full_name || (isAdmin ? 'Admin' : 'Viewer');
   const roleText = isAdmin ? 'Admin' : 'Viewer';
@@ -105,10 +116,24 @@ export default function MainLayout() {
                   onChange={(e) => setGrup(e.target.value as GrupPick)}>
             {GRUP_OPTS.map((o) => <option key={o.v} value={o.v}>{tr(o.label)}</option>)}
           </select>
-          <select aria-label="Bahasa / Language" value={lang} onChange={(e) => changeLang(e.target.value as Lang)}>
-            <option value="id">Bahasa Indonesia</option>
-            <option value="en">English</option>
-          </select>
+          <div className="lw" ref={langRef}>
+            <button className="lng" aria-label="Bahasa / Language" aria-haspopup="listbox" aria-expanded={langOpen}
+                    onClick={() => { setLangOpen((v) => !v); setMenuOpen(false); }}>
+              {cur.flag}
+              <span>{cur.code}</span>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4"
+                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div className="lmenu" role="listbox" aria-label="Bahasa / Language" hidden={!langOpen}>
+              {LANGS.filter((l) => l.v !== lang).map((l) => (
+                <button key={l.v} role="option" aria-selected={false} className="lopt" title={l.name}
+                        onClick={() => { changeLang(l.v); setLangOpen(false); }}>
+                  {l.flag}
+                  <span>{l.code}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           <button className="ib" aria-label={tr('Tema')} onClick={toggleTheme}>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"
                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -118,7 +143,7 @@ export default function MainLayout() {
 
           <div className="pw">
             <button ref={btnRef} className="prof" aria-haspopup="true" aria-expanded={menuOpen}
-                    onClick={() => setMenuOpen((v) => !v)}>
+                    onClick={() => { setMenuOpen((v) => !v); setLangOpen(false); }}>
               <span className="av">{initial(name)}</span>
               <span className="pn">{name}</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"
