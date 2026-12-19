@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Eye, EyeOff, LockKeyhole, User, ChevronDown } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, User } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import LangMenuLogin from "../components/LangMenuLogin";
 
 const translations = {
   en: {
@@ -59,17 +60,7 @@ export default function Login() {
   return (
     <div className="min-h-screen w-full flex bg-slate-50 relative">
       <div className="absolute top-6 right-6 z-50">
-        <div className="relative">
-          <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value as "id" | "en")}
-            className="appearance-none bg-white border border-slate-300 text-slate-700 py-2 pl-4 pr-10 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[#4A628A] focus:border-[#4A628A] text-sm cursor-pointer"
-          >
-            <option value="en">English</option>
-            <option value="id">Indonesia</option>
-          </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-slate-500"><ChevronDown size={16} /></div>
-        </div>
+        <LangMenuLogin value={language} onChange={setLanguage} />
       </div>
 
       {/* LEFT PANEL */}
