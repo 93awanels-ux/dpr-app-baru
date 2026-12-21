@@ -279,3 +279,12 @@
     .dpr-app .lopt:hover,.dpr-app .lopt:focus-visible{background:var(--hov)}
     .dpr-app .flag{flex:none;border-radius:3px;display:block}
     @media(max-width:760px){.dpr-app .lng{height:36px;padding:0 8px;font-size:13px}}
+
+    /* ── Barang paling mendesak: rincian PO/PR (satuan, qty, vendor, purchaser) ── */
+    .dpr-app .ur .pl{grid-column:2/-1;list-style:none;margin:2px 0 0;padding:6px 10px;background:var(--hov);border-radius:8px;display:flex;flex-direction:column;gap:4px;font-size:12px}
+    .dpr-app .ur .pl li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+    .dpr-app .ur .pl li b{font-weight:600}
+    .dpr-app .ur .pl li em{font-style:normal;color:var(--mute)}
+    .dpr-app .ur .pl li span{color:var(--mute)}
+    .dpr-app .ur .pl li.more{color:var(--mute)}
+    .dpr-app .ur .pl li span.st{background:var(--sel);color:var(--brand);border-radius:99px;padding:0 8px;font-weight:600;font-size:11px}

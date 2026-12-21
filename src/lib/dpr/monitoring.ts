@@ -29,6 +29,32 @@ export function prAgg(pr: PrRow[], kode: string, site: string): PrAgg {
   return { ...p, st: p.no_po ? 'po1' : p.no_pr ? 'pr1' : 'pr0' };
 }
 
+/** Satu baris pengadaan untuk tampilan ringkas: PO bila sudah terbit, selain itu PR. */
+export interface PrLine {
+  kind: 'po' | 'pr';
+  site: string;
+  no: string;
+  qty: number;
+  vendor: string;
+  purchaser: string;
+}
+
+/**
+ * Daftar PO/PR satu material untuk kartu "Barang paling mendesak".
+ * Sumber dan penyaringannya sama dengan prAgg() di Monitoring Stok (material + site yang dipilih; semua site bila 'all').
+ * Baris yang sudah punya nomor PO tampil sebagai PO (jumlah PO + vendor);
+ * baris yang baru punya PR tampil sebagai PR (jumlah PR, belum ada vendor). PO ditaruh lebih dulu.
+ */
+export function prLines(pr: PrRow[], kode: string, site: string): PrLine[] {
+  const R = pr.filter((x) => x.kode === kode && (site === 'all' || x.site === site));
+  const lines: PrLine[] = [];
+  for (const x of R) {
+    if (x.no_po) lines.push({ kind: 'po', site: x.site, no: x.no_po, qty: +x.qty_po || 0, vendor: x.vendor || '', purchaser: x.purchaser || '' });
+    else if (x.no_pr) lines.push({ kind: 'pr', site: x.site, no: x.no_pr, qty: +x.qty_pr || 0, vendor: '', purchaser: x.purchaser || '' });
+  }
+  return lines.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'po' ? -1 : 1));
+}
+
 /**
  * Hitung Monitoring Stok (calc di prototipe).
  * @param os offset bulan periode forecast (hasil forecastPeriod().os)
