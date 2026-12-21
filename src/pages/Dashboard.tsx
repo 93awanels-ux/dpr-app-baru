@@ -18,6 +18,7 @@ import {
   listBagian,
   monthLabel,
   mostUrgent,
+  prLines,
   periodLabel,
   sum,
 } from '../lib/dpr';
@@ -395,6 +396,9 @@ export default function Dashboard() {
             {urgent.map((x, i) => {
               const stg = STAGES.find((s) => s[0] === (x.pw.st || 'pr0')) ?? STAGES[0];
               const d = x.hab ? Math.max(0, Math.ceil((x.hab.getTime() - now.getTime()) / 864e5)) : null;
+              const lines = prLines(data.pr, x.k, f.site);
+              const siteName = (c: string) => data.sites.find((s) => s.code === c)?.name || c;
+              const num = (n: number) => Math.round(n).toLocaleString(locale);
               return (
                 <div className="ur" key={x.k}>
                   <span className="rk">{i + 1}</span>
@@ -403,8 +407,22 @@ export default function Dashboard() {
                     <b>{d === null ? '-' : d + tr(' hari lagi')}</b>
                     <small>{x.hab ? formatDate(x.hab, lang) : ''}</small>
                   </div>
-                  <div className="uq"><b>{Math.round(x.kurang).toLocaleString(locale)}</b><small>{tr('unit perlu didatangkan')}</small></div>
+                  <div className="uq"><b>{num(x.kurang)} {x.uom}</b><small>{lang === 'en' ? 'to be delivered' : 'perlu didatangkan'}</small></div>
                   <span className={`tag ${TAG_CLS[stg[0] as PrStage]}`}>{lang === 'en' ? stg[2] : stg[1]}</span>
+                  {lines.length > 0 && (
+                    <ul className="pl">
+                      {lines.map((l, j) => (
+                        <li key={l.kind + l.no + j}>
+                          {f.site === 'all' ? <span className="st">{siteName(l.site)}</span> : null}
+                          <b>{l.kind === 'po' ? 'PO' : 'PR'} {l.no}</b>
+                          {l.kind === 'pr' ? <em>{lang === 'en' ? ' (no PO yet)' : ' (belum PO)'}</em> : null}
+                          <span>{lang === 'en' ? 'Qty' : 'Qty'} {num(l.qty)} {x.uom}</span>
+                          {l.kind === 'po' && l.vendor ? <span>{lang === 'en' ? 'Vendor' : 'Vendor'}: {l.vendor}</span> : null}
+                          {l.purchaser ? <span>{lang === 'en' ? 'Purchaser' : 'Purchaser'}: {l.purchaser}</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               );
             })}
