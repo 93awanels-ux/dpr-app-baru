@@ -218,8 +218,14 @@
     .dpr-app .exp{justify-content:center}
     .dpr-app .sb .r,.dpr-app .sb.w .r{grid-template-columns:1fr auto}
     .dpr-app .sb .tk{grid-column:1/-1;order:3}
-    .dpr-app .ur{grid-template-columns:28px 1fr auto}
-    .dpr-app .ur .dl,.dpr-app .ur .uq{display:none}
+    /* HP: informasi sama dengan desktop. Baris 1 nama, baris 2 status, baris 3 hari lagi + jumlah, baris 4 rincian PO/PR */
+    .dpr-app .ur{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:start}
+    .dpr-app .ur .rk{grid-row:1}
+    .dpr-app .ur .nm{grid-column:2/-1;grid-row:1}
+    .dpr-app .ur>.tag{grid-column:2/-1;grid-row:2;justify-self:start}
+    .dpr-app .ur .dl{display:block;grid-column:2;grid-row:3}
+    .dpr-app .ur .uq{display:block;grid-column:3;grid-row:3}
+    .dpr-app .ur .pl{grid-column:2/-1;grid-row:4}
     .dpr-app .leg{font-size:11px}
     .dpr-app .ttl{font-size:15px}
     .dpr-app .pm td:first-child,.dpr-app .mon td:first-child,.dpr-app .fd td:first-child{box-shadow:2px 0 0 var(--line)}
