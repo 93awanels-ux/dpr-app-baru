@@ -1,7 +1,8 @@
 // src/hooks/useFilters.ts
 // Filter yang dipakai bersama antar halaman (sama seperti variabel global di prototipe):
-// SITE, BAGIAN, MPF/MPT (periode forecast Monitoring & Pemerataan), PF/PT (periode Forecast Deviasi).
+// SITE, BAGIAN, PURCHASER, MPF/MPT (periode forecast Monitoring & Pemerataan), PF/PT (periode Forecast Deviasi).
 // Disimpan di memori modul, jadi tetap terjaga saat pindah halaman (hilang saat halaman dimuat ulang).
+// Pengecualian: PURCHASER juga disimpan di localStorage (kunci 'dpr.purchaser'), jadi diingat setelah dimuat ulang.
 import { useCallback, useSyncExternalStore } from 'react';
 import type { SiteInfo } from '../lib/dpr';
 
@@ -10,6 +11,8 @@ export interface Filters {
   site: string;
   /** Nama bagian, atau 'all'. */
   bagian: string;
+  /** Nama purchaser untuk kartu "Barang paling mendesak" di Dashboard, atau 'all'. Diingat di localStorage. */
+  purchaser: string;
   /** Periode forecast Monitoring/Pemerataan (YYYY-MM-DD); kosong = bulan berjalan. */
   mpf: string;
   mpt: string;
@@ -18,7 +21,16 @@ export interface Filters {
   pt: string;
 }
 
-let state: Filters = { site: 'all', bagian: 'all', mpf: '', mpt: '', pf: '', pt: '' };
+const PUR_KEY = 'dpr.purchaser';
+function readPurchaser(): string {
+  try {
+    return window.localStorage.getItem(PUR_KEY) || 'all';
+  } catch {
+    return 'all';
+  }
+}
+
+let state: Filters = { site: 'all', bagian: 'all', purchaser: readPurchaser(), mpf: '', mpt: '', pf: '', pt: '' };
 const listeners = new Set<() => void>();
 
 const subscribe = (f: () => void) => {
@@ -31,6 +43,14 @@ const getSnapshot = () => state;
 
 export function setFilters(patch: Partial<Filters>): void {
   state = { ...state, ...patch };
+  if (patch.purchaser !== undefined) {
+    try {
+      if (patch.purchaser === 'all') window.localStorage.removeItem(PUR_KEY);
+      else window.localStorage.setItem(PUR_KEY, patch.purchaser);
+    } catch {
+      /* penyimpanan tidak tersedia: tetap diingat di memori */
+    }
+  }
   listeners.forEach((f) => f());
 }
 

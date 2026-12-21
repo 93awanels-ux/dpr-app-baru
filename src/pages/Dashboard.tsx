@@ -248,6 +248,12 @@ export default function Dashboard() {
   const P = useMemo(() => forecastPeriod(data, now, f.mpf || undefined, f.mpt || undefined), [data, now, f.mpf, f.mpt]);
   const rows = useMemo(() => calcMonitoring(data, f.site, P.os, now), [data, f.site, P.os, now]);
   const bagList = useMemo(() => listBagian(data, f.site), [data, f.site]);
+  // Daftar purchaser untuk kartu "Barang paling mendesak": dari PR/PO barang kritis pada site terpilih (hook harus sebelum return awal)
+  const purList = useMemo(() => {
+    const s = new Set<string>();
+    rows.filter((x) => x.lv === 'kritis').forEach((x) => prLines(data.pr, x.k, f.site).forEach((l) => { if (l.purchaser) s.add(l.purchaser); }));
+    return [...s].sort((a, b) => a.localeCompare(b));
+  }, [rows, data.pr, f.site]);
   const bagian = f.bagian !== 'all' && bagList.includes(f.bagian) ? f.bagian : 'all';
   const M = useMemo(() => accDetail(data, f.site, bagian, now, undefined, lang).mon, [data, f.site, bagian, now, lang]);
 
@@ -330,7 +336,12 @@ export default function Dashboard() {
     return [fl[0], fl[1], fl[2]];
   })();
 
-  const urgent = mostUrgent(kr, 5);
+  // Filter purchaser untuk kartu "Barang paling mendesak": hanya purchaser dari PR/PO barang kritis pada site terpilih.
+  const pur = f.purchaser !== 'all' && purList.includes(f.purchaser) ? f.purchaser : 'all';
+  const urgent = mostUrgent(
+    pur === 'all' ? kr : kr.filter((x) => prLines(data.pr, x.k, f.site).some((l) => l.purchaser === pur)),
+    5,
+  );
 
   return (
     <>
@@ -390,13 +401,26 @@ export default function Dashboard() {
 
       {k ? (
         <div className="card" style={{ marginTop: 12 }}>
-          <h2>{tr('Barang paling mendesak')}</h2>
-          <p className="sub" style={{ margin: '0 0 6px' }}>{tr('Diurutkan dari estimasi habis paling dekat.')}</p>
+          <div className="chead">
+            <div>
+              <h2>{tr('Barang paling mendesak')}</h2>
+              <p className="sub" style={{ margin: 0 }}>{tr('Diurutkan dari estimasi habis paling dekat.')}</p>
+            </div>
+            <label className="sel">Purchaser
+              <select id="pur" value={pur} onChange={(e) => setFilters({ purchaser: e.target.value })}>
+                <option value="all">{lang === 'en' ? 'All purchasers' : 'Semua purchaser'}</option>
+                {purList.map((p) => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </label>
+          </div>
+          {urgent.length === 0 && (
+            <p className="sub" style={{ margin: '8px 0' }}>{lang === 'en' ? 'No urgent items for this purchaser.' : 'Tidak ada barang mendesak untuk purchaser ini.'}</p>
+          )}
           <div className="ug">
             {urgent.map((x, i) => {
               const stg = STAGES.find((s) => s[0] === (x.pw.st || 'pr0')) ?? STAGES[0];
               const d = x.hab ? Math.max(0, Math.ceil((x.hab.getTime() - now.getTime()) / 864e5)) : null;
-              const lines = prLines(data.pr, x.k, f.site);
+              const lines = prLines(data.pr, x.k, f.site).filter((l) => pur === 'all' || l.purchaser === pur);
               const siteName = (c: string) => data.sites.find((s) => s.code === c)?.name || c;
               const num = (n: number) => Math.round(n).toLocaleString(locale);
               return (
